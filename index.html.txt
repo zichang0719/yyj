@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>音乐剧演员数据分析平台</title>
+  <!-- 引入图标库 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+  <!-- 引入图表库 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    :root {
+      --primary: #3b82f6;
+      --primary-light: #60a5fa;
+      --secondary: #1e293b;
+      --light: #f8fafc;
+      --gray: #94a3b8;
+      --card-bg: #ffffff;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --transition: all 0.3s ease;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: var(--secondary);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* 滚动平滑 */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* ========== 左侧导航栏 ========== */
+    .sidebar {
+      width: 260px;
+      background: var(--secondary);
+      color: white;
+      padding: 24px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+      z-index: 999;
+    }
+
+    .sidebar .logo {
+      padding: 0 24px 32px;
+      font-size: 22px;
+      font-weight: bold;
+      color: var(--primary-light);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar .nav-list {
+      list-style: none;
+      flex: 1;
+    }
+
+    .sidebar .nav-item {
+      margin: 4px 16px;
+    }
+
+    .sidebar .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-radius: 8px;
+      color: var(--gray);
+      text-decoration: none;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .sidebar .nav-link:hover,
+    .sidebar .nav-link.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .sidebar .nav-link i {
+      width: 20px;
+      text-align: center;
+    }
+
+    /* 移动端汉堡按钮 */
+    .menu-toggle {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      width: 44px;
+      height: 44px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 20px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    /* ========== 右侧内容区 ========== */
+    .content {
+      flex: 1;
+      padding: 24px;
+      max-width: calc(100% - 260px);
+    }
+
+    /* 顶部搜索区 */
+    .search-section {
+      background: var(--card-bg);
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-engine {
+      display: flex;
+      gap: 8px;
+    }
+
+    .engine-btn {
+      padding: 8px 16px;
+      border: 1px solid var(--gray);
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .engine-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 280px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px 12px 44px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray);
+    }
+
+    /* 内容模块 */
+    .section {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 20px;
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title i {
+      color: var(--primary);
+    }
+
+    /* 标签切换 */
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      background: none;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--gray);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .tab-btn.active {
+      background: var(--primary-light);
+      color: white;
+    }
+
+    /* 卡片网格 */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border: 1px solid #e2e8f0;
+      transition: var(--transition);
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+      border-color: var(--primary-light);
+    }
+
+    .card-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.1);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .card-content {
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--gray);
+    }
+
+    /* 图表容器 */
+    .chart-container {
+      width: 100%;
+      height: 400px;
+      margin: 20px 0;
+    }
+
+    /* ========== 响应式适配 ========== */
+    @media (max-width: 992px) {
+      .sidebar {
+        position: fixed;
+        left: -260px;
+      }
+
+      .sidebar.show {
+        left: 0;
+      }
+
+      .content {
+        max-width: 100%;
+        padding: 80px 16px 16px;
+      }
+
+      .menu-toggle {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 汉堡菜单按钮 -->
+  <button class="menu-toggle" id="menuToggle">
+    <i class="fa fa-bars"></i>
+  </button>
+
+  <!-- 左侧导航栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <i class="fa fa-bar-chart"></i>
+      音乐剧数据分析
+    </div>
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a class="nav-link active" data-target="actorStats">
+          <i class="fa fa-user"></i>演员数据统计
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" data-target="coActor">
+          <i class="fa fa-users"></i>演员共演分析
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" data-target="musical">
+          <i class="fa fa-theater-masks"></i>音乐剧作品
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" data-target="rank">
+          <i class="fa fa-trophy"></i>演出排行榜
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" data-target="about">
+          <i class="fa fa-info-circle"></i>关于平台
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- 右侧内容区 -->
+  <main class="content">
+    <!-- 顶部搜索区 -->
+    <section class="search-section">
+      <div class="search-engine">
+        <button class="engine-btn active" data-engine="baidu">百度</button>
+        <button class="engine-btn" data-engine="google">谷歌</button>
+        <button class="engine-btn" data-engine="bing">必应</button>
+      </div>
+      <div class="search-box">
+        <i class="fa fa-search"></i>
+        <input type="text" id="searchInput" placeholder="搜索演员、音乐剧、演出场次...">
+      </div>
+    </section>
+
+    <!-- 演员数据统计模块 -->
+    <section class="section" id="actorStats">
+      <h2 class="section-title">
+        <i class="fa fa-user"></i>演员数据统计
+      </h2>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="showChart">演出场次图表</button>
+        <button class="tab-btn" data-tab="actorCard">演员卡片</button>
+      </div>
+
+      <div class="tab-content" id="showChart">
+        <div class="chart-container">
+          <canvas id="showChartCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="tab-content" id="actorCard" style="display: none;">
+        <div class="card-grid">
+          <a href="https://y.saoju.net/yyj/" target="_blank" class="card">
+            <div class="card-icon"><i class="fa fa-user-circle"></i></div>
+            <div class="card-content">
+              <div class="card-title">演员详情查询</div>
+              <div class="card-desc">查看演员完整个人资料与演出履历</div>
+            </div>
+          </a>
+          <a href="https://y.saoju.net/yyj/" target="_blank" class="card">
+            <div class="card-icon"><i class="fa fa-calendar"></i></div>
+            <div class="card-content">
+              <div class="card-title">演出日程统计</div>
+              <div class="card-desc">按时间维度统计演员所有演出场次</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 演员共演分析模块 -->
+    <section class="section" id="coActor">
+      <h2 class="section-title">
+        <i class="fa fa-users"></i>演员共演分析
+      </h2>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="coChart">共演频次图表</button>
+        <button class="tab-btn" data-tab="coList">共演列表</button>
+      </div>
+
+      <div class="tab-content" id="coChart">
+        <div class="chart-container">
+          <canvas id="coChartCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="tab-content" id="coList" style="display: none;">
+        <div class="card-grid">
+          <a href="https://y.saoju.net/yyj/" target="_blank" class="card">
+            <div class="card-icon"><i class="fa fa-handshake-o"></i></div>
+            <div class="card-content">
+              <div class="card-title">共演演员匹配</div>
+              <div class="card-desc">查询任意两位演员的共同演出作品</div>
+            </div>
+          </a>
+          <a href="https://y.saoju.net/yyj/" target="_blank" class="card">
+            <div class="card-icon"><i class="fa fa-line-chart"></i></div>
+            <div class="card-content">
+              <div class="card-title">共演频次排行</div>
+              <div class="card-desc">统计高频合作演员组合排名</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 音乐剧作品模块 -->
+    <section class="section" id="musical">
+      <h2 class="section-title">
+        <i class="fa fa-theater-masks"></i>音乐剧作品
+      </h2>
+      <div class="card-grid">
+        <a href="https://y.saoju.net/yyj/" target="_blank" class="card">
+          <div class="card-icon"><i class="fa fa-book"></i></div>
+          <div class="card-content">
+            <div class="card-title">作品库</div>
+            <div class="card-desc">浏览所有音乐剧作品详情与卡司阵容</div>
+          </div>
+        </a>
+        <a href="https://y.saoju.net/yyj/" target="_blank" class="card">
+          <div class="card-icon"><i class="fa fa-map-marker"></i></div>
+          <div class="card-content">
+            <div class="card-title">演出场地</div>
+            <div class="card-desc">查看音乐剧全国巡演场地信息</div>
+          </div>
+        </a>
+        <a href="https://y.saoju.net/yyj/" target="_blank" class="card">
+          <div class="card-icon"><i class="fa fa-clock-o"></i></div>
+          <div class="card-content">
+            <div class="card-title">演出时长</div>
+            <div class="card-desc">统计各音乐剧平均演出时长</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 演出排行榜模块 -->
+    <section class="section" id="rank">
+      <h2 class="section-title">
+        <i class="fa fa-trophy"></i>演出排行榜
+      </h2>
+      <div class="card-grid">
+        <a href="https://y.saoju.net/yyj/" target="_blank" class="card">
+          <div class="card-icon"><i class="fa fa-star"></i></div>
+          <div class="card-content">
+            <div class="card-title">演员场次榜</div>
+            <div class="card-desc">按总演出场次排名所有演员</div>
+          </div>
+        </a>
+        <a href="https://y.saoju.net/yyj/" target="_blank" class="card">
+          <div class="card-icon"><i class="fa fa-fire"></i></div>
+          <div class="card-content">
+            <div class="card-title">热门作品榜</div>
+            <div class="card-desc">按演出热度排名音乐剧作品</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 关于平台 -->
+    <section class="section" id="about">
+      <h2 class="section-title">
+        <i class="fa fa-info-circle"></i>关于平台
+      </h2>
+      <div style="line-height: 1.8; font-size: 15px;">
+        <p>本平台基于 <a href="https://y.saoju.net/yyj/" target="_blank" style="color: var(--primary); text-decoration: none;">音乐剧数据库</a> 开发，提供专业的演员演出数据可视化分析服务。</p>
+        <p style="margin-top: 12px;">核心功能：演员演出场次统计、演员共演关系分析、音乐剧作品数据、演出排行榜等。</p>
+        <p style="margin-top: 12px;">数据来源：https://y.saoju.net/yyj/</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ========== 1. 移动端侧边栏切换 ==========
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('show');
+    });
+
+    // ========== 2. 搜索引擎切换 ==========
+    const engineBtns = document.querySelectorAll('.engine-btn');
+    engineBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        engineBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    // ========== 3. 标签页切换 ==========
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const parentSection = btn.closest('.section');
+        const tabId = btn.dataset.tab;
+        
+        parentSection.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        parentSection.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+        
+        btn.classList.add('active');
+        document.getElementById(tabId).style.display = 'block';
+      });
+    });
+
+    // ========== 4. 滚动监听（Scroll Spy） ==========
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('.section');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.clientHeight;
+        if (scrollY >= sectionTop - 100) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.dataset.target === current) {
+          link.classList.add('active');
+        }
+      });
+    });
+
+    // ========== 5. 导航点击滚动 ==========
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = link.dataset.target;
+        const targetSection = document.getElementById(targetId);
+        targetSection.scrollIntoView({ behavior: 'smooth' });
+        
+        // 移动端点击后关闭侧边栏
+        if (window.innerWidth <= 992) {
+          sidebar.classList.remove('show');
+        }
+      });
+    });
+
+    // ========== 6. 图表渲染（演员演出数据 + 共演数据） ==========
+    window.onload = function() {
+      // 演员演出场次柱状图
+      const showCtx = document.getElementById('showChartCanvas').getContext('2d');
+      new Chart(showCtx, {
+        type: 'bar',
+        data: {
+          labels: ['演员A', '演员B', '演员C', '演员D', '演员E', '演员F'],
+          datasets: [{
+            label: '音乐剧总演出场次',
+            data: [128, 96, 156, 78, 112, 89],
+            backgroundColor: '#3b82f6',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: { display: true, text: '演员音乐剧演出场次统计' },
+            legend: { position: 'top' }
+          },
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+
+      // 演员共演频次饼图
+      const coCtx = document.getElementById('coChartCanvas').getContext('2d');
+      new Chart(coCtx, {
+        type: 'pie',
+        data: {
+          labels: ['演员A&B', '演员A&C', '演员B&D', '演员C&E', '其他组合'],
+          datasets: [{
+            data: [42, 36, 28, 22, 50],
+            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: { display: true, text: '演员共演频次分布' }
+          }
+        }
+      });
+    };
+  </script>
+</body>
+</html>
